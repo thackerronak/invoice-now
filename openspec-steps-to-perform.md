@@ -95,7 +95,7 @@ openspec init --tools antigravity
 This command creates the following structure in your repository:
 - `openspec/` — The root directory for specs (`openspec/specs/`) and active change proposals (`openspec/changes/`).
 - `openspec/config.yaml` — OpenSpec configuration file.
-- `.agent/workflows/` — Antigravity workflow definitions for slash commands (`/opsx:*`).
+- `.agent/workflows/` — Antigravity workflow definitions for slash commands (`/opsx-*`).
 - `.agent/skills/` — Antigravity skill definitions (`openspec-*`).
 
 ---
@@ -107,7 +107,7 @@ This command creates the following structure in your repository:
 You can create `AGENTS.md` and update `openspec/config.yaml` by using this prompt in the Antigravity chat:
 
 ```
-Inspect this repository's tech stack (React 19, Vite 8, Tailwind CSS v4, custom hooks, components, client-side only architecture) and create an AGENTS.md file in the root defining code conventions, architecture guidelines, and OpenSpec workflow rules. Then update openspec/config.yaml according to its schema format by configuring the `context` (referencing AGENTS.md and tech stack), per-artifact `rules`, and `operations` guidance.
+Inspect this repository's tech stack (React 19, Vite 8, Tailwind CSS v4, custom hooks, components, client-side only architecture) and create a concise AGENTS.md file in the root defining architecture guidelines. Then update openspec/config.yaml according to its schema format by configuring the `context` (referencing AGENTS.md and tech stack), per-artifact and `rules` guidance.
 ```
 
 ---
@@ -123,21 +123,36 @@ openspec list
 
 ---
 
-## 4. OpenSpec Antigravity Command Catalog
+## 4. OpenSpec Command Catalog
 
-OpenSpec provides dedicated Antigravity slash commands (invoked in chat) and CLI tools (invoked in terminal):
+OpenSpec workflows are driven by **Slash commands** (in AI chat) and validated by **OpenSpec CLI commands** (in terminal):
 
-| Stage | Antigravity Slash Command | CLI Equivalent | Description | Modifies Code? |
-|---|---|---|---|---|
-| **Think** | `/opsx:explore` | `openspec explore` | Interactive brainstorming to clarify requirements before creating a change. | ❌ No |
-| **Start** | `/opsx:new` | `openspec new <change>` | Scaffolds a new change directory in `openspec/changes/` and captures initial intent. | ❌ No |
-| **Build** | `/opsx:continue` | `openspec instructions <artifact>` | Generates the next single planning artifact sequentially (`proposal` → `design` → `specs` → `tasks`). | ❌ No |
-| **Build** | `/opsx:ff` | `openspec instructions <change>` | **Fast-Forward**: Generates all remaining planning artifacts in a single shot. | ❌ No |
-| **Build** | `/opsx:propose` | `openspec new <change>` | Creates a change and drafts all artifacts directly from a description. | ❌ No |
-| **Refine** | `/opsx:update` | `openspec change show <change>` | Revises existing planning artifacts (specs, design, tasks) keeping them coherent. | ❌ No |
-| **Do** | `/opsx:apply` | `openspec instructions apply` | **Implements the change**: writes code in `src/` and ticks off completed items in `tasks.md`. | ✅ **Yes** |
-| **Verify** | `/opsx:verify` | `openspec validate <change>` | Verifies implementation against the planned specification. | ❌ No |
-| **Close** | `/opsx:archive` | `openspec archive <change>` | Merges spec deltas into `openspec/specs/` and archives the completed change. | ❌ No |
+### 4a. Slash Commands (AI Agent Workflows in Chat)
+
+| Stage | Slash Command | Description & AI Behavior | Modifies Code? |
+|---|---|---|---|
+| **Think** | `/opsx-explore` | Interactive brainstorming to explore ideas and clarify requirements before creating a change. | ❌ No |
+| **Start** | `/opsx-new <description>` | Scaffolds a new change directory in `openspec/changes/` and captures initial intent. | ❌ No |
+| **Build** | `/opsx-continue <change>` | Generates the next single planning artifact sequentially (`proposal` → `design` → `specs` → `tasks`). | ❌ No |
+| **Build** | `/opsx-ff <change> <desc>` | **Fast-Forward**: Generates all remaining planning artifacts in a single step. | ❌ No |
+| **Build** | `/opsx-propose <desc>` | Creates a change and drafts all artifacts directly from a description in one shot. | ❌ No |
+| **Refine** | `/opsx-update <change> <inst>` | Revises existing planning artifacts (design, specs, tasks) keeping them coherent. | ❌ No |
+| **Do** | `/opsx-apply <change>` | **Implements the change**: writes code in `src/` and marks completed items in `tasks.md`. | ✅ **Yes** |
+| **Verify** | `/opsx-verify <change>` | Verifies that code implementation adheres to the planned specification. | ❌ No |
+| **Close** | `/opsx-archive <change>` | Merges spec deltas into `openspec/specs/` and archives the completed change. | ❌ No |
+
+### 4b. OpenSpec CLI Commands (Terminal Tools)
+
+| Command | Usage / Purpose |
+|---|---|
+| `openspec list` | List all active change proposals and their current progress. |
+| `openspec list --specs` | List all permanent living specifications in `openspec/specs/`. |
+| `openspec status --change <name>` | Display artifact completion status and blockers for a specific change. |
+| `openspec validate <name> --strict` | Validate that spec deltas and artifacts are strictly well-formed. |
+| `openspec show <name>` | Render the proposal, spec deltas, and task list for a change. |
+| `openspec archive <name>` | Archive a completed change and fold its delta into central living specs. |
+| `openspec view` | Launch an interactive local browser dashboard to view specs and changes. |
+| `openspec instructions <artifact> --change <name>` | Print enriched instructions for creating a specific artifact or applying tasks. |
 
 ---
 
@@ -150,11 +165,11 @@ The items table currently allows adding and deleting line items (`src/hooks/useI
 
 ---
 
-### Step 1 — Scaffold Intent (`/opsx:new`)
+### Step 1 — Scaffold Intent (`/opsx-new`)
 In the **Antigravity chat**, paste the following command:
 
 ```
-/opsx-new Add a "Duplicate line item" action to the invoice items table. Each row gets a Duplicate button next to the Delete (trash) button, in both the desktop table (DesktopItemsView) and the mobile card view (MobileItemsView). Clicking it inserts a copy of that row's values (name, description, qty, price, taxRate, discount) as a brand-new line item immediately after the target row (splice at index+1) — visible in the list view with a "Line item duplicated" toast notification — while the original remains untouched. This is a new invoice-line-items capability.
+/opsx-new Add a "Duplicate line item" action to the invoice items table. Each row gets a Duplicate button next to the Delete (trash) button, in both the desktop table (DesktopItemsView) and the mobile card view (MobileItemsView). Clicking it inserts a copy of that row's values (name, description, qty, price, taxRate, discount) as a brand-new line item — visible in the list view with a "Line item duplicated" toast notification — while the original remains untouched. This is a new invoice-line-items capability.
 ```
 
 Inspect the state in your terminal:
@@ -166,7 +181,7 @@ ls openspec/changes/add-line-item-duplicate
 
 ---
 
-### Steps 2 to 5 — Step-by-Step Artifact Generation (`/opsx:continue`)
+### Steps 2 to 5 — Step-by-Step Artifact Generation (`/opsx-continue`)
 
 Run each command one by one in the **Antigravity chat**, reviewing each artifact as it is generated:
 
@@ -213,26 +228,26 @@ git status --short
 
 ---
 
-### Step 7 — Revise the Plan Without Touching Code (`/opsx:update`)
+### Step 7 — Revise the Plan Without Touching Code (`/opsx-update`)
 
 To demonstrate design iteration before writing code, ask Antigravity to adjust the insertion behavior:
 
 In the **Antigravity chat**, paste:
 ```
-/opsx:update add-line-item-duplicate — change the design so the duplicated row is inserted immediately AFTER the original (splice at index+1) instead of appended to the end of the list, and reconcile the tasks with that decision.
+/opsx-update add-line-item-duplicate — change the design so the duplicated row is inserted immediately AFTER the original (splice at index+1) instead of appended to the end of the list, and reconcile the tasks with that decision.
 ```
 
 Antigravity will update `design.md` and `tasks.md` to align with the new requirement without touching any source code in `src/`.
 
 ---
 
-### Step 8 — Implement into Code (`/opsx:apply`)
+### Step 8 — Implement into Code (`/opsx-apply`)
 
 Now trigger code generation from the approved plan.
 
 In the **Antigravity chat**, paste:
 ```
-/opsx:apply add-line-item-duplicate
+/opsx-apply add-line-item-duplicate
 ```
 
 ---
@@ -254,14 +269,14 @@ Test the feature in your browser (`npm run dev`):
 
 ## 6. Hands-on Exercise 2: Fast-Forward Workflow (`add-invoice-csv-export`)
 
-In this exercise, you will add a **"Download CSV"** option to the `ExportMenu` using the **fast-forward (`/opsx:ff`)** workflow, which creates all planning artifacts in a single step.
+In this exercise, you will add a **"Download CSV"** option to the `ExportMenu` using the **fast-forward (`/opsx-ff`)** workflow, which creates all planning artifacts in a single step.
 
 ### Feature Context
 The export menu (`src/components/ExportMenu/ExportMenu.jsx`) currently supports PDF and PNG exports. We want to add CSV export capabilities (`invoice-export` capability).
 
 ---
 
-### Step 1 — One-Shot Artifact Generation (`/opsx:ff`)
+### Step 1 — One-Shot Artifact Generation (`/opsx-ff`)
 
 In the **Antigravity chat**, paste the following command:
 
@@ -283,12 +298,12 @@ ls openspec/changes/add-invoice-csv-export
 
 ---
 
-### Step 3 — Implement into Code (`/opsx:apply`)
+### Step 3 — Implement into Code (`/opsx-apply`)
 
 In the **Antigravity chat**, paste:
 
 ```
-/opsx:apply add-invoice-csv-export
+/opsx-apply add-invoice-csv-export
 ```
 
 Antigravity will implement the CSV export logic in `src/utils/` and wire the action button in `ExportMenu.jsx` and `App.jsx`.
@@ -355,7 +370,7 @@ openspec archive <change-name>                 # Merge delta into specs/ and arc
 /opsx-new <description>                        # Scaffold new change proposal
 /opsx-continue <change-name>                   # Generate next artifact sequentially
 /opsx-ff <change-name> <description>           # Fast-forward all artifacts in one shot
-/opsx:update <change-name> <instructions>      # Update planning artifacts without touching code
-/opsx:apply <change-name>                      # Implement tasks into application source code
-/opsx:verify <change-name>                     # Verify code implementation against spec
+/opsx-update <change-name> <instructions>      # Update planning artifacts without touching code
+/opsx-apply <change-name>                      # Implement tasks into application source code
+/opsx-verify <change-name>                     # Verify code implementation against spec
 ```
